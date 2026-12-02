@@ -69,6 +69,7 @@ degradation:
   shrink_grid: [0, 5, 10, 20, 50, 100]   # weight of the compound slope, in stints; tuned on validation
   age_terms: [linear]   # sqrt and log tested 2026-10-14 (experiments.md): no gain on validation, worse on test
   decay_grid: [1.0]   # recency weights 0.7, 0.5, 0.3 tested 2026-10-14: at most 0.002 s better, not worth it
+  fair_baseline: 'constant pace, lap terms'   # no wear, own fit of the dirty air and race start terms (modelling D29); the baseline every wear gain is quoted against
   stint_length_options: [false]           # linear grid; true scored with the realised stint length, which is look ahead (modelling O11)
   stint_length_term: false                # comparison models, LightGBM feature and study scripts; off since 2026-10-28 (O11)
   stint_length_ref: 20                    # stint length, in laps, at which the circuit slope applies
@@ -328,6 +329,7 @@ dashboard:   # Streamlit app (app/main.py); presentation choices only, no model 
   show_holdout: false              # the app refuses to read data/processed/holdout/ until the shift study
   interval_level: 0.8              # wear curve band: share of laps expected inside it (from the fit's lap noise)
   stint_laps_default: 20           # stint length the Tyre Lab opens on (the degradation stint_length_ref)
+  wear_model: 'linear, shrink 10, dirty air, race start'   # the wear model whose gain the app headlines (the report's chosen model)
   strategy_room:   # scripts/build_strategy_room.py; engine and search settings come from the simulator block
     races: dry                     # dry: every dry race, safety cars sampled (v2); green: no SC, VSC or red flag lap (v1)
     drivers: null                  # top finishers searched per race; null: every classified finisher

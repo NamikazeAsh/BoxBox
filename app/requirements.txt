@@ -1,0 +1,12 @@
+# Dashboard only (Streamlit Cloud reads this file before the root one). The pipeline and model training need the
+# full requirements.txt at the repo root.
+pandas==2.2.3
+numpy==1.26.4
+pyarrow==22.0.0
+PyYAML==6.0.2
+scipy==1.15.2
+scikit-learn==1.6.1
+lightgbm==4.5.0
+joblib==1.4.2
+streamlit==1.64.0
+plotly==6.3.1

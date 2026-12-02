@@ -22,10 +22,11 @@ page_header('Paddock', f'Seasons {yrs[0]} to {yrs[-1]}',
 
 stats([
     {'value': f'{len(events)}', 'label': f'races pulled and cleaned, {yrs[0]} to {yrs[-1]}'},
-    {'value': f'{100 * dashboard.gain(deg["simulator average"], deg["constant pace"]):.0f}', 'unit': '%', 'key': True,
-     'label': f'less lap time error than assuming no tyre wear ({test_year} test season)'},
+    {'value': f'{100 * dashboard.gain(deg[cfg["dashboard"]["wear_model"]], deg[cfg["degradation"]["fair_baseline"]]):.0f}',
+     'unit': '%', 'key': True,
+     'label': f'less lap time error than a model with no tyre wear but the same traffic terms ({test_year} test season)'},
     {'value': f'{100 * dashboard.gain(out[ridge], out["grid"]):.0f}', 'unit': '%',
-     'label': f'fewer places off than predicting the grid order ({test_year} test season)'},
+     'label': f'fewer places off than predicting the grid order ({test_year} test season, classified finishers)'},
 ])
 
 left, right = st.columns([1.1, 1], gap='large')

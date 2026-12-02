@@ -4,7 +4,7 @@
 
 Linear candidates are compared on the validation folds only; the test season is scored for the chosen model,
 constant pace and the previous final model, then for the averages in degradation.ensembles and their curved
-and Bayesian members (chosen in scripts/compare_degradation.py, modelling D11). Writes to data/models:
+and Bayesian members (chosen in scripts/compare_degradation.py, modelling D11), and the fair no wear baseline (D29). Writes to data/models:
 degradation.parquet and degradation_offsets.parquet (the chosen linear model, fit on all degradation seasons),
 degradation_<member>_<part>.parquet for each member of the simulator average, and degradation_test_preds.parquet.
 --validation prints the linear validation table and stops, test unscored.
@@ -59,6 +59,11 @@ for name in members + ens:
     preds[name] = degradation.forecast(ladder[name]().fit(train_laps), test_laps, cfg)
 avg = pd.concat({n: evaluate.error_table(preds[n]) for n in members + ens}).droplevel(1)
 print('test, averages and their members'); print(avg.round(3).to_string(), '\n')
+
+# The fair no wear baseline (modelling D29): every wear gain the app shows is quoted against it
+FAIR = cfg['degradation']['fair_baseline']
+preds[FAIR] = degradation.forecast(ladder[FAIR]().fit(train_laps), test_laps, cfg)
+print(f'test, fair baseline ({FAIR})'); print(evaluate.error_table(preds[FAIR]).round(3).to_string(), '\n')
 
 for by in ['LapsAhead', 'Compound']:
     t = pd.concat({n: evaluate.error_table(p, by) for n, p in preds.items()}, axis=1)

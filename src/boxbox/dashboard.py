@@ -13,6 +13,7 @@ RACE = ['Year', 'Round']
 # Saved model names to the names the app shows. Anything not listed keeps its own name.
 MODEL_NAMES = {
     'constant pace': 'No tyre wear',
+    'constant pace, lap terms': 'No tyre wear, with traffic terms',
     'linear, shrink 10, dirty air, race start': 'Linear',
     'linear, shrink 10, dirty air, race start, weekend': 'Linear + weekend',
     'quadratic': 'Quadratic',
@@ -23,7 +24,7 @@ MODEL_NAMES = {
     'grid': 'Grid order',
     'ridge, alpha 1000': 'Ridge',
 }
-BASELINES = {'constant pace', 'grid'}
+BASELINES = {'constant pace', 'constant pace, lap terms', 'grid'}
 
 
 def table(cfg, name, holdout=False, columns=None):
@@ -88,6 +89,17 @@ def degradation_by_circuit(preds, models):
     """Test season MAE per circuit for the given models, one column each."""
     p = preds[preds['Model'].isin(models)]
     return p.groupby(['Circuit', 'Model'])['Err_s'].apply(lambda e: e.abs().mean()).unstack()
+
+
+def shift_headline(scores, other, model='linear'):
+    """Methods page numbers for the 2026 shift study, from the saved shift tables (shift_scores, shift_other):
+    wear error and bias of one wear model and the finishing predictor against grid order, on the reference season
+    and on the shift season, plus the number of dry races scored."""
+    s = scores[(scores['Study'] == 'study') & (scores['Compound'] == 'all') & (scores['Model'] == model)].set_index('Split')
+    o = other[(other['Study'] == 'study') & (other['Measure'] == 'predictor')].pivot(index='Split', columns='Metric', values='Value')
+    return {split: {'Year': int(s.loc[split, 'Test']), 'WearMAE': s.loc[split, 'MAE_s'], 'WearBias': s.loc[split, 'Bias_s'],
+                    'PredMAE': o.loc[split, 'MAE'], 'GridMAE': o.loc[split, 'GridMAE']}
+            for split in ('reference', 'shift')}
 
 
 def gain(model_err, base_err):

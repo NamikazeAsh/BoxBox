@@ -5,9 +5,13 @@
 Pages come from registry.PAGES, switched on under dashboard.pages in config.yaml. The menu is drawn here
 (not by Streamlit) so it can carry the wordmark and sections.
 """
+import sys
 from pathlib import Path
 
 import streamlit as st
+
+# The package lives in src/; hosted deploys (Streamlit Cloud) do not pip install it, so put it on the path here
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 
 import data
 import theme

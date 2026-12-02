@@ -63,13 +63,14 @@ section('How the models score', f'{test_year} test season')
 models, air, circ, how = st.tabs(['Model comparison', 'Dirty air and race start', 'By circuit', 'Methods'])
 with models:
     s = dashboard.degradation_scores(preds)
-    tags = {'simulator average': 'used by the simulator', 'live average': 'needs laps from the race', 'constant pace': 'baseline'}
+    tags = {'simulator average': 'used by the simulator', 'live average': 'needs laps from the race', 'constant pace': 'baseline',
+            cfg['degradation']['fair_baseline']: 'fair baseline'}
     rows = [{'Model': dashboard.MODEL_NAMES.get(r.Model, r.Model), 'Tag': tags.get(r.Model, ''), 'MAE_s': r.MAE_s,
              'Bias_s': r.Bias_s, 'Cover80': None if r.Cover80 != r.Cover80 else r.Cover80, 'N': r.N}
             for r in s.itertuples()]
     score_table(rows, [('Model', 'Model', None), ('MAE_s', 'Error, s per lap', '{:.3f}'), ('Bias_s', 'Bias, s', '{:+.3f}'),
                        ('Cover80', '80% band hit rate', '{:.0%}'), ('N', 'Laps', '{:,.0f}')],
-                best=['MAE_s'], base={'No tyre wear'},
+                best=['MAE_s'], base={'No tyre wear', 'No tyre wear, with traffic terms'},
                 note=f'Trained on {train[0]} to {train[-1]}, scored on {test_year}. Purple marks the lowest error. '
                      'Each stint\'s first clean laps set its pace; the models forecast the rest.')
 with air:
