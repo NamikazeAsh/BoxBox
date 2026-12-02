@@ -7,6 +7,14 @@ CLAUDE.md
 # Pipeline data, rebuilt by scripts/pull_data.py and scripts/build_tables.py
 data/*
 !data/reference/
+# What the dashboard reads, committed so a hosted deploy has it: clean tables (not the 2026 holdout), saved models,
+# circuit outlines. Backups, raw cache and the rest of data/interim stay local.
+!data/processed/
+data/processed/holdout/
+!data/models/
+!data/interim/
+data/interim/*
+!data/interim/track_maps/
 
 # 2025 exploration data and FastF1 cache, rebuilt by data-exploration/scripts/pull2025.py
 data-exploration/cache/
