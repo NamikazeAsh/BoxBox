@@ -150,6 +150,21 @@ for label, part in [('every race', everything), ('green flag races', everything[
 print('paired against the outcome predictor, every race')
 print(bt.paired(everything, 'outcome predictor (ridge)', [v for v in others if not v.startswith('outcome')] + [v1_name]).round(3).to_string(), chr(10))
 
+# place MAE with a 95% bootstrap interval over races, per season and pooled, and each system against the grid order
+label = 'green flag races' if green_only else 'every dry race'
+ivs = [bt.mae_intervals(g).assign(Year=y) for y, g in everything.groupby('Year')] + [bt.mae_intervals(everything).assign(Year='pooled')]
+print(f'place MAE with 95% bootstrap interval over races, {label}')
+print(pd.concat(ivs).reset_index(names='Variant').set_index(['Year', 'Variant'])[['MAE', 'Lo', 'Hi', 'Races', 'N']].round(3).to_string(), '\n')
+vs_grid = [v for v in everything['Variant'].unique() if v != 'grid order']
+for y, g in list(everything.groupby('Year')) + [('pooled', everything)]:
+    print(f'paired against the grid order, {y}, {label} (change in place MAE, 95% bootstrap interval over races)')
+    print(bt.paired(g, 'grid order', vs_grid).round(3).to_string(), '\n')
+tag = ('_shift' if shift else '') + ('_green' if green_only else '') + \
+      ('_validation' if '--validation' in sys.argv else '_test' if '--test-only' in sys.argv else '')
+keep = ['Year', 'Round', 'Driver', 'Variant', 'MeanPlace', 'Finish', 'Grid', 'Green']
+everything[keep].to_parquet(cfg['paths']['models'] / f'simulator_backtest_rows{tag}.parquet', index=False)
+print(f'rows written to simulator_backtest_rows{tag}.parquet\n')
+
 pas = pd.DataFrame(all_passes)
 pcols = [c for c in pas.columns if c.startswith('oracle pace, real strategies, chosen rule') or c.startswith('real')]
 print('on track passes and close pairs per race, oracle pace and real strategies (mean over races)')

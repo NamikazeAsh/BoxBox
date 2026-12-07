@@ -297,6 +297,31 @@ def summary(p):
             'Top10': r['Top10'].mean(), 'Winner': r['Winner'].mean(), 'Races': len(r), 'N': len(p)}
 
 
+def mae_interval(p, draws=2000, seed=0, level=0.95):
+    """Place MAE pooled over finishers (summary's) with a bootstrap interval over races: whole races are resampled,
+    because the places in one race are not independent (one driver's gain is another's loss). p: ranked rows."""
+    g = p['Err'].abs().groupby([p[k] for k in RACE])
+    s, n = g.sum().to_numpy(), g.size().to_numpy(float)
+    idx = np.random.default_rng(seed).integers(0, len(s), (draws, len(s)))
+    boot = s[idx].sum(1) / n[idx].sum(1)
+    a = (1 - level) / 2
+    return {'MAE': s.sum() / n.sum(), 'Lo': np.quantile(boot, a), 'Hi': np.quantile(boot, 1 - a), 'Races': len(s), 'N': int(n.sum())}
+
+
+def paired_interval(base, other, draws=2000, seed=0, level=0.95):
+    """other's place MAE less base's, race by race on the races both score (races weighted by base's finishers), with
+    a bootstrap interval over races and the races other is better and worse on. base, other: ranked rows."""
+    mae = lambda p: p['Err'].abs().groupby([p[k] for k in RACE]).agg(['mean', 'size'])
+    b, o = mae(base), mae(other)
+    ok = b.index.intersection(o.index)
+    d, w = (o.loc[ok, 'mean'] - b.loc[ok, 'mean']).to_numpy(), b.loc[ok, 'size'].to_numpy(float)
+    idx = np.random.default_rng(seed).integers(0, len(d), (draws, len(d)))
+    boot = (d[idx] * w[idx]).sum(1) / w[idx].sum(1)
+    a = (1 - level) / 2
+    return {'Change': (d * w).sum() / w.sum(), 'Lo': np.quantile(boot, a), 'Hi': np.quantile(boot, 1 - a),
+            'Better': int((d < 0).sum()), 'Worse': int((d > 0).sum()), 'Races': len(d)}
+
+
 def score_folds(df, folds, factories):
     """Ranked predictions per model name over the given (train seasons, test season) folds."""
     preds = {}

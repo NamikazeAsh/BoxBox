@@ -158,6 +158,8 @@ elif '--backtest' in args:
     print('\nplaces among classified finishers (outcome.summary), gaps and winner time:')
     m = bt.metrics(allr)
     print(m.round(3).to_string())
+    print('\nplace MAE with 95% bootstrap interval over races:')
+    print(bt.mae_intervals(allr)[['MAE', 'Lo', 'Hi', 'Races', 'N']].round(3).to_string())
     print('\nper race place MAE:')
     print(bt.race_errors(allr).round(2).to_string())
     print('\npaired against the grid order (change in place MAE, 95% race bootstrap):')

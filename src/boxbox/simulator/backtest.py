@@ -196,6 +196,13 @@ def race_errors(rows):
     return pd.concat(out, axis=1)
 
 
+def mae_intervals(rows, draws=2000, seed=0):
+    """Per variant: place MAE among the classified finishers (metrics') with its 95% bootstrap interval over races
+    (outcome.mae_interval)."""
+    return pd.DataFrame({v: outcome.mae_interval(outcome.ranked(g, g['MeanPlace']), draws, seed)
+                         for v, g in rows.groupby('Variant', sort=False)}).T
+
+
 def paired(rows, base, others, draws=2000, seed=0):
     """Each variant in others against base, race by race: mean change in place MAE (others less base, per finisher,
     races weighted by finishers), its 95% bootstrap interval over races, and races better / worse."""

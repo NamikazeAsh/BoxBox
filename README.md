@@ -20,11 +20,11 @@ The 2026 season brought new power unit, aerodynamic, and tyre regulations. This 
 Trained on earlier seasons, tested on 2025:
 
 * **Tyre degradation:** predicts each lap within 0.66 s on average, against 0.76 s with no wear model (0.75 s for a no wear model that keeps the dirty air and race start terms, so wear itself is worth about 12%). Wear is close to linear in tyre age; the simulator uses a gently curved version held so a tyre never gets faster with age. Running 1 to 1.5 s behind another car costs about 0.26 s a lap.
-* **Finishing position:** 2.35 places average error, against 2.46 for grid order.
-* **Strategy simulator (v2):** with each car's real pace, real strategy and the race's real safety cars, it replays every dry 2025 race to within 1.84 places per driver, against 2.37 for grid order. With everything predicted before the race (car pace, rival strategies, safety cars) the error is 2.30 (v1: 2.46), slightly better than the grid; averaged with the finishing position predictor (0.75 simulator, 0.25 predictor) it is 2.28, level with the predictor (2.26) and 0.19 places better than v1 (95% interval 0.02 to 0.38). v1 could only race the green flag races (6 of 21 dry races in 2025).
+* **Finishing position:** 2.35 places average error (95% interval 2.03 to 2.70), against 2.46 for grid order (2.15 to 2.80). The gain over the grid, 0.11 places, is within noise (interval 0.34 better to 0.10 worse).
+* **Strategy simulator (v2):** with each car's real pace, real strategy and the race's real safety cars, it replays every dry 2025 race to within 1.84 places per driver (95% interval 1.50 to 2.21), against 2.37 for grid order (2.05 to 2.75), 0.55 places better (0.22 to 0.93). With everything predicted before the race (car pace, rival strategies, safety cars) the error is 2.30 (1.95 to 2.72; v1: 2.46), level with the grid within noise (0.08 places better, interval 0.34 better to 0.14 worse); averaged with the finishing position predictor (0.75 simulator, 0.25 predictor) it is 2.28, level with the predictor (2.26) and 0.19 places better than v1 (95% interval 0.02 to 0.38). v1 could only race the green flag races (6 of 21 dry races in 2025).
 * **Calling an undercut:** raced from the real race state just before the stop, the simulator predicts whether an undercut works (2023 and 2024, 94 attempts, 46% succeeded) far better than the base rate (Brier 0.218 against 0.258; AUC 0.71) and is calibrated on average, but a four variable logistic regression on the gap, the answer's delay, tyre ages and compounds still separates them better (Brier 0.192, AUC 0.80).
 * **Strategy search against an expert:** Pirelli's race eve predicted fastest strategy matches the stop count the top three ran in 72% of races and their compounds in 63%; the search's fastest strategy matches 52% and 31%. Compound choice is the search's weak spot.
-* **Wet races:** a scenario tool races them given a weather path (for example wet from lap 20, drying from lap 35), with rivals switching tyres in a wave like real fields do, and searches the best lap to switch. Switching one lap off the right moment costs about 1 s, two laps about 5 s, three about 11 s. Replaying 12 real wet races with real pace and strategies gives 1.81 places against 2.51 for grid order. It is not a forecast: there is no rain forecast input.
+* **Wet races:** a scenario tool races them given a weather path (for example wet from lap 20, drying from lap 35), with rivals switching tyres in a wave like real fields do, and searches the best lap to switch. Switching one lap off the right moment costs about 1 s, two laps about 5 s, three about 11 s. Replaying 12 real wet races with real pace and strategies gives 1.81 places (95% interval 1.44 to 2.24) against 2.51 for grid order (2.05 to 2.97), 0.70 places better (0.04 to 1.23). It is not a forecast: there is no rain forecast input.
 * **Key finding:** how fast tyres wear changes from race to race in ways nothing before the race predicts, and the fresh tyre gap between compounds moves from season to season (not explained by Pirelli's compound allocation).
 
 ## 2026 regulation change
@@ -33,8 +33,8 @@ Every model trained on 2022 to 2025 was scored on the first 17 rounds of 2026 (1
 
 * **Tyre wear:** error rises from 0.66 to 0.70 s a lap and the forecasts become too fast by 0.20 s: the 2026 tyres wear more than the older seasons say, most on the Hard. Updating the model with the season's earlier races does not recover it.
 * **Pit stops and neutralisations:** a stop costs about 0.9 s more than history says, and VSCs came in about two thirds of races against 38% expected.
-* **Finishing position:** the predictor holds (2.18 places against 2.37 for grid order).
-* **Simulator:** no system breaks; all beat grid order (fully predicted v2 2.10, v1 1.99, predictor 2.04, blend 2.07, grid 2.27), with the differences between them within noise.
+* **Finishing position:** the predictor holds (2.18 places, 95% interval 1.81 to 2.57, against 2.37 for grid order, 2.03 to 2.69); as in 2025, its gain over the grid is within noise (0.19 places, interval 0.49 better to 0.08 worse).
+* **Simulator:** no system breaks; all score below grid order (fully predicted v2 2.10, 95% interval 1.76 to 2.52; v1 1.99, 1.57 to 2.48; predictor 2.04, 1.67 to 2.45; blend 2.07, 1.72 to 2.50; grid 2.27, 1.96 to 2.58), but none by more than noise over 14 races, and the differences between them are within noise too.
 * **Madrid** is reported apart: a new circuit with no history tests the fallback for unknown circuits rather than the regulation change. Its wear forecast was worse than assuming no wear (1.23 against 0.97 s). This exclusion was decided after the first 2026 run; the full season numbers are kept alongside.
 
 ## Dashboard
@@ -97,16 +97,16 @@ Derived quantities (one definition each, in `src/boxbox/features.py`):
 * **Simulator:** replay green flag dry races from the real grid and score finishing position MAE among classified finishers, against grid order and the finishing position predictor. Variants separate the engine from its inputs: real or predicted car pace, real or pit model strategies, and the overtaking rule against a single global threshold, free passing and no passing. The strategy search is checked against what the top three finishers ran.
 * **Passing rule and car pace:** chosen on the validation seasons by the error in passes per race and in percent pace.
 
-| Simulator place MAE, every dry race | 2023 | 2024 | 2025 (test) |
+| Simulator place MAE, every dry race | 2023 | 2024 | 2025 (test), 95% interval |
 |---|---|---|---|
-| Real pace, strategies and safety cars | 2.00 | 1.73 | 1.84 |
-| Everything predicted (v2) | 2.40 | 2.10 | 2.30 |
-| Everything predicted (v1 system) | 2.47 | 2.10 | 2.46 |
-| 0.75 simulator + 0.25 predictor | 2.30 | 2.10 | 2.28 |
-| Finishing position predictor | 2.34 | 2.09 | 2.26 |
-| Grid order | 2.91 | 2.35 | 2.37 |
+| Real pace, strategies and safety cars | 2.00 | 1.73 | 1.84 (1.50 to 2.21) |
+| Everything predicted (v2) | 2.40 | 2.10 | 2.30 (1.95 to 2.72) |
+| Everything predicted (v1 system) | 2.47 | 2.10 | 2.46 (2.13 to 2.82) |
+| 0.75 simulator + 0.25 predictor | 2.30 | 2.10 | 2.28 (1.93 to 2.67) |
+| Finishing position predictor | 2.34 | 2.09 | 2.26 (1.92 to 2.64) |
+| Grid order | 2.91 | 2.35 | 2.37 (2.05 to 2.75) |
 
-Places among classified finishers. 2023 and 2024 are validation seasons (choices made there). 2025 was scored once after every choice, then once more after the track evolution fix chosen on validation (the 2025 column shows the second look; validation columns are from before the fix, which moved pooled validation places by under 0.02).
+Places among classified finishers. 2023 and 2024 are validation seasons (choices made there). 2025 was scored once after every choice, then once more after the track evolution fix chosen on validation (the 2025 column shows the second look; validation columns are from before the fix, which moved pooled validation places by under 0.02). Intervals are 95% bootstrap intervals over races (whole races resampled, since places within a race are not independent); they are given for the 2025 column only, because the validation columns predate the fix and a rerun no longer reproduces them exactly. Over 21 races an interval spans about 0.7 places, so differences of a few tenths between systems are within noise; the paired intervals in the text compare two systems on the same races and are tighter.
 * **Distribution shift:** train on 2022 to 2025, test on completed 2026 races, against the same models trained on 2022 to 2024 and scored on 2025; rehearsed on the 2022 change (train 2019 to 2021).
 
 ## Running it
@@ -126,7 +126,8 @@ python scripts/train_degradation.py [--validation]   # choose and fit the degrad
 python scripts/train_outcome.py [--validation]       # finishing position predictor
 python scripts/train_pit_decision.py [--validation]  # rival pit model
 python scripts/train_simulator.py [--validation]     # passing rule, car pace and the other simulator inputs
-python scripts/backtest_simulator.py [--validation | --test-only] [--green] [--search]   # replay every dry race, paired intervals; --search checks the strategy search (slow)
+python scripts/backtest_simulator.py [--validation | --test-only] [--green] [--search]   # replay every dry race, place MAE and paired intervals; --search checks the strategy search (slow)
+python scripts/place_intervals.py                    # finishing position predictor, 2025 and 2026: place MAE intervals and the change against the grid
 python scripts/build_strategy_room.py && python scripts/build_overtaking.py   # dashboard data for the Strategy Room and Overtaking pages
 python scripts/shift_study.py --rehearsal | --study   # distribution shift: rehearsal on 2021 to 2022, then 2022 to 2025 vs 2026
 python scripts/build_shift_page.py                   # dashboard data for the 2026 Shift page
